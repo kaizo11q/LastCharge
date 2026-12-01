@@ -28,15 +28,17 @@ public class EnergyCore : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        Debug.Log("Core touched: " + gameObject.name, gameObject);   // CHANGED
-
         if (!other.CompareTag("Player")) return;
 
         if (other.TryGetComponent(out BatterySystem battery))
         {
             battery.Recharge(rechargeAmount);
         }
-        Debug.Log("Destroying: " + gameObject.name, gameObject);     // NEW
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.RegisterCoreCollected();
+        }
 
         Destroy(gameObject);
     }
