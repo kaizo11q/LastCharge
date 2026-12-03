@@ -46,13 +46,22 @@ public class Drone : MonoBehaviour
         GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
         if (playerObject != null) player = playerObject.transform;
 
+        // If we were placed a bit off the NavMesh, snap to the closest point on it
+        if (!agent.isOnNavMesh &&
+            NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 5f, NavMesh.AllAreas))
+        {
+            agent.Warp(hit.position);
+            homePosition = hit.position;
+        }
+
         agent.speed = patrolSpeed;
-        PickNewPatrolPoint();
+        if (agent.isOnNavMesh) PickNewPatrolPoint();
     }
 
     protected virtual void Update()
     {
         if (isDead || player == null) return;
+        if (!agent.isOnNavMesh) return;   // NEW
 
         UpdateState();
 
