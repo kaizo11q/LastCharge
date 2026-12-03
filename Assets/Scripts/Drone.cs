@@ -54,10 +54,14 @@ public class Drone : MonoBehaviour
             homePosition = hit.position;
         }
 
-        agent.speed = patrolSpeed;
-        if (agent.isOnNavMesh) PickNewPatrolPoint();
+        agent.speed = state == State.Chase ? chaseSpeed : patrolSpeed;
+        if (state == State.Patrol && agent.isOnNavMesh) PickNewPatrolPoint();
     }
-
+    public void Alert()
+    {
+        state = State.Chase;
+        if (agent != null) agent.speed = chaseSpeed;
+    }
     protected virtual void Update()
     {
         if (isDead || player == null) return;
