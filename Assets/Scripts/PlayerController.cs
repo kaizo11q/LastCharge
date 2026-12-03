@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System;
 
 [RequireComponent(typeof(CharacterController))]
 
@@ -35,8 +36,15 @@ public class PlayerController : MonoBehaviour
     private float dashTimer;                                      // NEW
     private float cooldownTimer;                                  // NEW
     private Vector3 dashDirection;                                // NEW
-
-    public bool IsDashing => isDashing;                           // NEW
+    [Header("Knockback")]
+    [SerializeField] private float knockbackDecay = 25f;
+    private Vector3 knockbackVelocity;
+    public bool IsDashing => isDashing;
+    public float HorizontalSpeed => horizontalVelocity.magnitude;
+    public bool IsGrounded => controller.isGrounded;
+    public event Action OnDashStarted;// NEW
+    public bool IsFalling => !controller.isGrounded && verticalVelocity < 0f;
+    public float FeetHeight => transform.position.y + controller.center.y - controller.height / 2f;
 
     private void Awake()
     {
@@ -65,6 +73,16 @@ public class PlayerController : MonoBehaviour
 
         HandleJumpAndGravity();
         MoveCharacter();
+    }
+    public void Bounce(float height = 1.2f)
+    {
+        // Same jump formula: launch up to reach this height
+        verticalVelocity = Mathf.Sqrt(height * -2f * gravity);
+    }
+
+    public void ApplyKnockback(Vector3 velocity)
+    {
+        knockbackVelocity = velocity;
     }
 
     private void HandleMovement()
@@ -133,6 +151,7 @@ public class PlayerController : MonoBehaviour
             : transform.forward;
 
         horizontalVelocity = dashDirection * dashSpeed;
+        OnDashStarted?.Invoke();
     }
 
     private void HandleJumpAndGravity()
@@ -152,8 +171,11 @@ public class PlayerController : MonoBehaviour
 
     private void MoveCharacter()
     {
-        Vector3 velocity = horizontalVelocity;
+        Vector3 velocity = horizontalVelocity + knockbackVelocity;
         velocity.y = verticalVelocity;
         controller.Move(velocity * Time.deltaTime);
+
+        // The push fades out quickly
+        knockbackVelocity = Vector3.MoveTowards(knockbackVelocity, Vector3.zero, knockbackDecay * Time.deltaTime);
     }
 }

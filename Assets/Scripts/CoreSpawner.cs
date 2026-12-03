@@ -1,67 +1,90 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+[RequireComponent(typeof(BoxCollider))]
 public class CoreSpawner : MonoBehaviour
 {
     [Header("What to spawn")]
     [SerializeField] private EnergyCore corePrefab;
-    [SerializeField] private int coreCount = 5;
 
-    [Header("Spawn area")]
-    [SerializeField] private Vector3 areaSize = new Vector3(44f, 0f, 44f);
-    [SerializeField] private float heightAboveGround = 1f;
+    [Header("Rules")]
+    [SerializeField] private int maxActiveCores = 3;
+    [SerializeField] private float respawnDelay = 5f;
+    [SerializeField] private bool spawnOnStart = true;
 
-    [Header("Placement rules")]
+    [Header("Placement")]
     [SerializeField] private Transform player;
-    [SerializeField] private float minDistanceFromPlayer = 6f;
-    [SerializeField] private float minDistanceBetweenCores = 5f;
-    [SerializeField] private LayerMask groundMask;
-    [SerializeField] private LayerMask obstacleMask;
-    [SerializeField] private int maxAttemptsPerCore = 30;
+    [SerializeField] private float heightAboveFloor = 1f;
+    [SerializeField] private float clearanceRadius = 0.5f;
+    [SerializeField] private float minDistanceFromPlayer = 4f;
+    [SerializeField] private float minDistanceBetweenCores = 3f;
+    [SerializeField] private int maxAttempts = 30;
 
-    private readonly List<Vector3> usedPositions = new List<Vector3>();
-
-    public int SpawnedCount => usedPositions.Count;
+    private BoxCollider area;
+    private readonly List<EnergyCore> activeCores = new List<EnergyCore>();
 
     private void Awake()
     {
-        SpawnCores();
+        // The box is only used to mark the room area, so it must not block anything
+        area = GetComponent<BoxCollider>();
+        area.isTrigger = true;
     }
 
-    private void SpawnCores()
+    private void Start()
     {
-        for (int i = 0; i < coreCount; i++)
+        if (spawnOnStart)
         {
-            if (TryFindSpawnPoint(out Vector3 point))
-            {
-                Instantiate(corePrefab, point, Quaternion.identity, transform);
-                usedPositions.Add(point);
-            }
-            else
-            {
-                Debug.LogWarning("CoreSpawner: could not find a free spot for a core.");
-            }
+            FillUp();
         }
+    }
+
+    public void FillUp()
+    {
+        while (activeCores.Count < maxActiveCores)
+        {
+            if (!TrySpawnCore()) break;
+        }
+    }
+
+    private bool TrySpawnCore()
+    {
+        if (!TryFindSpawnPoint(out Vector3 point))
+        {
+            Debug.LogWarning(name + ": could not find a free spot for a core.", this);
+            return false;
+        }
+
+        EnergyCore core = Instantiate(corePrefab, point, Quaternion.identity, transform);
+        core.Collected += HandleCoreCollected;
+        activeCores.Add(core);
+        return true;
     }
 
     private bool TryFindSpawnPoint(out Vector3 point)
     {
-        for (int attempt = 0; attempt < maxAttemptsPerCore; attempt++)
-        {
-            // 1. Random point inside the area, high in the sky
-            Vector3 skyPoint = transform.position + new Vector3(
-                Random.Range(-areaSize.x / 2f, areaSize.x / 2f),
-                50f,
-                Random.Range(-areaSize.z / 2f, areaSize.z / 2f));
+        Bounds bounds = area.bounds;   // the room box in world space
 
-            // 2. Shoot a ray down to find the ground
-            if (!Physics.Raycast(skyPoint, Vector3.down, out RaycastHit hit, 100f, groundMask))
+        for (int attempt = 0; attempt < maxAttempts; attempt++)
+        {
+            // 1. Random point on the top of the box
+            Vector3 top = new Vector3(
+                Random.Range(bounds.min.x, bounds.max.x),
+                bounds.max.y,
+                Random.Range(bounds.min.z, bounds.max.z));
+
+            // 2. Shoot down to find the floor (ignore triggers like other cores)
+            if (!Physics.Raycast(top, Vector3.down, out RaycastHit hit,
+                    bounds.size.y + 1f, ~0, QueryTriggerInteraction.Ignore))
                 continue;
 
-            Vector3 candidate = hit.point + Vector3.up * heightAboveGround;
+            if (hit.collider.CompareTag("Player"))
+                continue;
 
-            // 3. Reject spots inside walls or obstacles
-            if (Physics.CheckSphere(candidate, 0.5f, obstacleMask))
+            Vector3 candidate = hit.point + Vector3.up * heightAboveFloor;
+
+            // 3. Reject spots too close to walls or props
+            if (Physics.CheckSphere(candidate, clearanceRadius, ~0, QueryTriggerInteraction.Ignore))
                 continue;
 
             // 4. Reject spots too close to the player
@@ -82,18 +105,24 @@ public class CoreSpawner : MonoBehaviour
 
     private bool IsTooCloseToOtherCores(Vector3 candidate)
     {
-        foreach (Vector3 used in usedPositions)
+        foreach (EnergyCore core in activeCores)
         {
-            if (Vector3.Distance(candidate, used) < minDistanceBetweenCores)
+            if (Vector3.Distance(candidate, core.transform.position) < minDistanceBetweenCores)
                 return true;
         }
         return false;
     }
 
-    // Draws the spawn area in the Scene view when the spawner is selected
-    private void OnDrawGizmosSelected()
+    private void HandleCoreCollected(EnergyCore core)
     {
-        Gizmos.color = Color.cyan;
-        Gizmos.DrawWireCube(transform.position, new Vector3(areaSize.x, 1f, areaSize.z));
+        core.Collected -= HandleCoreCollected;
+        activeCores.Remove(core);
+        StartCoroutine(RespawnAfterDelay());
+    }
+
+    private IEnumerator RespawnAfterDelay()
+    {
+        yield return new WaitForSeconds(respawnDelay);
+        TrySpawnCore();
     }
 }

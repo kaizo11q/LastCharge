@@ -1,5 +1,5 @@
+using System;
 using UnityEngine;
-
 public class EnergyCore : MonoBehaviour
 {
     [SerializeField] private float rechargeAmount = 25f;
@@ -11,6 +11,7 @@ public class EnergyCore : MonoBehaviour
 
     private Vector3 startPosition;
 
+public event Action<EnergyCore> Collected;
     private void Start()
     {
         startPosition = transform.position;
@@ -40,6 +41,7 @@ public class EnergyCore : MonoBehaviour
             GameManager.Instance.RegisterCoreCollected();
         }
 
+        Collected?.Invoke(this);   // tell whoever spawned me
         Destroy(gameObject);
     }
 }

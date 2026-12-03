@@ -12,31 +12,25 @@ public class GameManager : MonoBehaviour
     [Header("References")]
     [SerializeField] private BatterySystem playerBattery;
     [SerializeField] private Transform player;
-    [SerializeField] private CoreSpawner coreSpawner;
-    [SerializeField] private ExitGate exitGate;
 
     [Header("Rules")]
     [SerializeField] private float fallLimitY = -10f;
 
     public GameState State { get; private set; } = GameState.Playing;
     public int CoresCollected { get; private set; }
-    public int TotalCores { get; private set; }
 
-    // Events for the UI (next lesson)
-    public event Action<int, int> OnCoresChanged;   // (collected, total)
+    public event Action<int> OnCoresChanged;
     public event Action OnGameWon;
-    public event Action<string> OnGameLost;         // reason
+    public event Action<string> OnGameLost;
 
     private void Awake()
     {
-        // Singleton: only one GameManager is allowed
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
         Instance = this;
-
         Time.timeScale = 1f;
     }
 
@@ -53,13 +47,6 @@ public class GameManager : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
-    }
-
-    private void Start()
-    {
-        // The spawner already created the cores in its Awake
-        TotalCores = coreSpawner.SpawnedCount;
-        OnCoresChanged?.Invoke(CoresCollected, TotalCores);
     }
 
     private void Update()
@@ -83,12 +70,7 @@ public class GameManager : MonoBehaviour
         if (State != GameState.Playing) return;
 
         CoresCollected++;
-        OnCoresChanged?.Invoke(CoresCollected, TotalCores);
-
-        if (CoresCollected >= TotalCores)
-        {
-            exitGate.Open();
-        }
+        OnCoresChanged?.Invoke(CoresCollected);
     }
 
     public void WinGame()
