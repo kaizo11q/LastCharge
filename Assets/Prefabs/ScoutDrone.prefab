@@ -55,7 +55,7 @@ NavMeshAgent:
   m_AutoBraking: 1
   m_AutoRepath: 1
   m_Height: 2
-  m_BaseOffset: 1
+  m_BaseOffset: 0.7
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
 --- !u!135 &1019726735851247914
@@ -123,12 +123,13 @@ MonoBehaviour:
   patrolRadius: 6
   detectRange: 8
   loseRange: 12
-  contactDamage: 15
-  body: {fileID: 2347308259548076001}
+  contactDamage: 10
+  scoreValue: 100
+  retreatTime: 2
+  retreatDistance: 4
+  body: {fileID: 6936687284017960579}
   bobHeight: 0.15
   bobSpeed: 3
-  retreatTime: 1.2
-  retreatDistance: 4
   lungeRange: 3
   lungeSpeed: 10
   lungeDuration: 0.4
@@ -142,8 +143,20 @@ PrefabInstance:
     m_TransformParent: {fileID: 2347308259548076001}
     m_Modifications:
     - target: {fileID: 7377337424147578394, guid: 1c4a27719f71c42d5b8548704eabfcc1, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.37767878
+      objectReference: {fileID: 0}
+    - target: {fileID: 7377337424147578394, guid: 1c4a27719f71c42d5b8548704eabfcc1, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.37767878
+      objectReference: {fileID: 0}
+    - target: {fileID: 7377337424147578394, guid: 1c4a27719f71c42d5b8548704eabfcc1, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.37767878
+      objectReference: {fileID: 0}
+    - target: {fileID: 7377337424147578394, guid: 1c4a27719f71c42d5b8548704eabfcc1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 0.037014008
       objectReference: {fileID: 0}
     - target: {fileID: 7377337424147578394, guid: 1c4a27719f71c42d5b8548704eabfcc1, type: 3}
       propertyPath: m_LocalPosition.y

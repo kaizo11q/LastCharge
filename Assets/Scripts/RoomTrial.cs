@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.AI;
 using System.Collections;
 
 [RequireComponent(typeof(BoxCollider))]
@@ -11,7 +10,7 @@ public class RoomTrial : MonoBehaviour
     public enum TrialState { Waiting, Countdown, Running, Completed }
     [Header("Trial")]
     [SerializeField] private string trialName = "Trial 1";
-    [SerializeField] private int countdownSeconds = 3;  
+    [SerializeField] private int countdownSeconds = 3;
     [SerializeField] private TrialType type = TrialType.DestroyDrones;
     [SerializeField] private int dronesToDestroy = 5;
     [SerializeField] private float surviveSeconds = 45f;
@@ -76,6 +75,8 @@ public class RoomTrial : MonoBehaviour
 
     private void OnTriggerStay(Collider other)
     {
+        // Unity still sends trigger messages to disabled scripts (Endless mode turns trials off)
+        if (!enabled) return;
         if (State != TrialState.Waiting || !other.CompareTag("Player")) return;
 
         // Wait until the player is fully inside, so the door doesn't close on them
@@ -139,28 +140,15 @@ public class RoomTrial : MonoBehaviour
     {
         if (dronePrefabs.Length == 0) return;
 
-        Bounds bounds = area.bounds;
-        for (int attempt = 0; attempt < maxSpawnAttempts; attempt++)
-        {
-            Vector3 random = new Vector3(
-                UnityEngine.Random.Range(bounds.min.x, bounds.max.x),
-                bounds.min.y,
-                UnityEngine.Random.Range(bounds.min.z, bounds.max.z));
-
-            // Find the closest walkable point on the floor
-            if (!NavMesh.SamplePosition(random, out NavMeshHit hit, 2f, NavMesh.AllAreas))
-                continue;
-
-            if (Vector3.Distance(hit.position, player.position) < minSpawnDistanceFromPlayer)
-                continue;
-
-            Drone prefab = dronePrefabs[UnityEngine.Random.Range(0, dronePrefabs.Length)];
-            Drone drone = Instantiate(prefab, hit.position, Quaternion.identity);
-            drone.Alert();
-            drone.Died += HandleDroneDied;
-            aliveDrones.Add(drone);
+        if (!SpawnUtility.TryFindPoint(area.bounds, player.position, minSpawnDistanceFromPlayer,
+                maxSpawnAttempts, out Vector3 point))
             return;
-        }
+
+        Drone prefab = dronePrefabs[UnityEngine.Random.Range(0, dronePrefabs.Length)];
+        Drone drone = Instantiate(prefab, point, Quaternion.identity);
+        drone.Alert();
+        drone.Died += HandleDroneDied;
+        aliveDrones.Add(drone);
     }
 
     private void HandleDroneDied(Drone drone)
@@ -179,18 +167,36 @@ public class RoomTrial : MonoBehaviour
     private void CompleteTrial()
     {
         State = TrialState.Completed;
-
-        // Destroy the drones that are still alive
-        foreach (Drone drone in aliveDrones.ToArray())
-        {
-            drone.Died -= HandleDroneDied;
-            drone.Die();
-        }
-        aliveDrones.Clear();
+        ClearDrones();
 
         if (exitDoor != null) exitDoor.Unlock();
         if (activateOnComplete != null) activateOnComplete.SetActive(true);
         Debug.Log(trialName + " complete!");
         AnyTrialCompleted?.Invoke(this);
+    }
+
+    /// <summary>
+    /// Checkpoint: puts the trial back to "waiting" so it starts again
+    /// when the player is back in the room. A finished trial stays finished.
+    /// </summary>
+    public void ResetTrial()
+    {
+        if (State == TrialState.Completed) return;
+
+        StopAllCoroutines();   // stop the countdown if it was running
+        ClearDrones();
+        Kills = 0;
+        State = TrialState.Waiting;
+    }
+
+    private void ClearDrones()
+    {
+        // Destroy the drones that are still alive
+        foreach (Drone drone in aliveDrones.ToArray())
+        {
+            drone.Died -= HandleDroneDied;
+            drone.Die(false);   // cleared by the game, not killed by the player
+        }
+        aliveDrones.Clear();
     }
 }

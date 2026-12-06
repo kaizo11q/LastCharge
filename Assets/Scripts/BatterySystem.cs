@@ -1,6 +1,10 @@
 using System;
 using UnityEngine;
 
+/// <summary>
+/// The robot's battery: it is the health and the cost of the dash.
+/// It drains slowly over time, drops when a drone hits, and Energy Cores refill it.
+/// </summary>
 public class BatterySystem : MonoBehaviour
 {
     [Header("Charge")]
@@ -31,9 +35,7 @@ public class BatterySystem : MonoBehaviour
         ChangeCharge(-drainPerSecond * Time.deltaTime);
     }
 
-    /// <summary>
-    /// Spends charge only if there is enough. Returns true if it worked.
-    /// </summary>
+    /// <summary>Spends charge only if there is enough. Returns true if it worked.</summary>
     public bool TryUse(float amount)
     {
         if (IsDepleted || currentCharge < amount) return false;
@@ -54,9 +56,15 @@ public class BatterySystem : MonoBehaviour
         ChangeCharge(amount);
     }
 
-    /// <summary>
-    /// The only place where the charge is changed.
-    /// </summary>
+    /// <summary>Full battery again (used when retrying from a checkpoint).</summary>
+    public void ResetCharge()
+    {
+        IsDepleted = false;
+        currentCharge = maxCharge;
+        OnChargeChanged?.Invoke(currentCharge, maxCharge);
+    }
+
+    /// <summary>The only place where the charge is changed.</summary>
     private void ChangeCharge(float delta)
     {
         currentCharge = Mathf.Clamp(currentCharge + delta, 0f, maxCharge);
@@ -65,7 +73,6 @@ public class BatterySystem : MonoBehaviour
         if (currentCharge <= 0f)
         {
             IsDepleted = true;
-            Debug.Log("Battery depleted!");
             OnDepleted?.Invoke();
         }
     }

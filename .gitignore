@@ -37,3 +37,9 @@
 # Crash reports
 sysinfo.txt
 crashlytics-build.properties
+# Test screenshots
+/Captures/
+
+# Test screenshots from the Unity MCP tool
+/[Aa]ssets/Screenshots/
+/[Aa]ssets/Screenshots.meta

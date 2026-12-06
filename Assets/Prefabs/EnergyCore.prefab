@@ -13,9 +13,6 @@ GameObject:
   - component: {fileID: 6963171209069117861}
   - component: {fileID: 9191327879494656053}
   - component: {fileID: 6481674314431962599}
-  - component: {fileID: 4932554402869088558}
-  - component: {fileID: 4555591193371842216}
-  - component: {fileID: 2115400304836861882}
   m_Layer: 0
   m_Name: EnergyCore
   m_TagString: Untagged
@@ -35,8 +32,7 @@ Transform:
   m_LocalPosition: {x: -0.528, y: 1.124, z: -11.14573}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5102374996903323083}
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8845051912576804283
@@ -124,102 +120,6 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 264922059562633799}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bdb796ef6d36c3f43bfa56b2f5421267, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnergyCore
-  rechargeAmount: 25
-  rotateSpeed: 90
-  bobHeight: 0.25
-  bobSpeed: 2
---- !u!114 &4932554402869088558
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 264922059562633799}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bdb796ef6d36c3f43bfa56b2f5421267, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnergyCore
-  rechargeAmount: 25
-  rotateSpeed: 90
-  bobHeight: 0.25
-  bobSpeed: 2
---- !u!114 &4555591193371842216
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 264922059562633799}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bdb796ef6d36c3f43bfa56b2f5421267, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnergyCore
-  rechargeAmount: 25
-  rotateSpeed: 90
-  bobHeight: 0.25
-  bobSpeed: 2
---- !u!114 &2115400304836861882
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 264922059562633799}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bdb796ef6d36c3f43bfa56b2f5421267, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnergyCore
-  rechargeAmount: 25
-  rotateSpeed: 90
-  bobHeight: 0.25
-  bobSpeed: 2
---- !u!1 &7963244553982606893
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5102374996903323083}
-  - component: {fileID: 5057698103209218141}
-  m_Layer: 0
-  m_Name: EnergyCore (1)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5102374996903323083
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7963244553982606893}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 30.00606, y: -2, z: -14.887201}
-  m_LocalScale: {x: 2, y: 2, z: 2}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2960981401525108859}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5057698103209218141
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7963244553982606893}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bdb796ef6d36c3f43bfa56b2f5421267, type: 3}
