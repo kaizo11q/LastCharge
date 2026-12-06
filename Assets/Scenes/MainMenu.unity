@@ -2015,7 +2015,7 @@ MonoBehaviour:
 
     Space  -  Jump
 
-    Left Shift  -  Dash (costs battery)
+    Left Shift  -  Dash (free, short cooldown)
 
     F  -  Rage (when the meter is full)
 

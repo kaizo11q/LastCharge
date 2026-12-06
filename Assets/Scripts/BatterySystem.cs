@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// The robot's battery: it is the health and the cost of the dash.
+/// The robot's battery: it is the robot's health.
 /// It drains slowly over time, drops when a drone hits, and Energy Cores refill it.
 /// </summary>
 public class BatterySystem : MonoBehaviour
@@ -33,15 +33,6 @@ public class BatterySystem : MonoBehaviour
 
         // The battery drains slowly over time
         ChangeCharge(-drainPerSecond * Time.deltaTime);
-    }
-
-    /// <summary>Spends charge only if there is enough. Returns true if it worked.</summary>
-    public bool TryUse(float amount)
-    {
-        if (IsDepleted || currentCharge < amount) return false;
-
-        ChangeCharge(-amount);
-        return true;
     }
 
     public void TakeDamage(float amount)

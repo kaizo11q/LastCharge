@@ -6,7 +6,6 @@ using UnityEngine.InputSystem;
 /// Moves the player: camera-relative walking, jumping, gravity, dash and knockback.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
-[RequireComponent(typeof(BatterySystem))]
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement")]
@@ -20,14 +19,12 @@ public class PlayerController : MonoBehaviour
     [Header("Dash")]
     [SerializeField] private float dashSpeed = 18f;
     [SerializeField] private float dashDuration = 0.2f;
-    [SerializeField] private float dashCooldown = 1f;
-    [SerializeField] private float dashCost = 10f;
+    [SerializeField] private float dashCooldown = 1f;   // the only limit on dashing (it is free)
 
     [Header("Knockback")]
     [SerializeField] private float knockbackDecay = 25f;
 
     private CharacterController controller;
-    private BatterySystem battery;
     private Transform cameraTransform;
 
     private InputAction moveAction;
@@ -56,7 +53,6 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
-        battery = GetComponent<BatterySystem>();
         cameraTransform = Camera.main.transform;
 
         moveAction = InputSystem.actions.FindAction("Move");
@@ -161,8 +157,7 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        // Short-circuit: TryUse only spends battery if the first two checks pass
-        if (dashAction.WasPressedThisFrame() && cooldownTimer <= 0f && battery.TryUse(dashCost))
+        if (dashAction.WasPressedThisFrame() && cooldownTimer <= 0f)
         {
             StartDash();
         }

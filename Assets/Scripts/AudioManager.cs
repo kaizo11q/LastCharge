@@ -173,6 +173,8 @@ public class AudioManager : MonoBehaviour
 
     private void UpdateLowBatteryWarning()
     {
+        if (GameManager.Instance == null) return;   // e.g. while the scene is loading
+
         bool low = GameManager.Instance.State == GameState.Playing &&
                    battery.CurrentCharge / battery.MaxCharge < lowBatteryLevel;
         if (!low)
