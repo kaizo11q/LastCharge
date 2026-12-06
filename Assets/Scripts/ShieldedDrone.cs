@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -10,6 +11,8 @@ public class ShieldedDrone : Drone
     [Header("Shielded: Shield")]
     [SerializeField] private GameObject shieldVisual;
     [SerializeField] private float shieldPushForce = 12f;
+
+    public static event Action<ShieldedDrone> AnyShieldBroken;
 
     private bool shieldUp = true;
 
@@ -29,6 +32,7 @@ public class ShieldedDrone : Drone
     {
         shieldUp = false;
         if (shieldVisual != null) shieldVisual.SetActive(false);
+        AnyShieldBroken?.Invoke(this);
 
         // The shield stops the dash and throws the robot back
         Vector3 away = playerController.transform.position - transform.position;

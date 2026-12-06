@@ -44,6 +44,7 @@ public class PlayerController : MonoBehaviour
     private Vector3 dashDirection;
 
     public event Action OnDashStarted;
+    public event Action OnJumped;
 
     public bool IsDashing => isDashing;
     public bool IsGrounded => controller.isGrounded;
@@ -194,6 +195,7 @@ public class PlayerController : MonoBehaviour
         if (controller.isGrounded && jumpAction.WasPressedThisFrame())
         {
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            OnJumped?.Invoke();
         }
 
         verticalVelocity += gravity * Time.deltaTime;

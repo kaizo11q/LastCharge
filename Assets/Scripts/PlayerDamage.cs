@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -17,6 +18,8 @@ public class PlayerDamage : MonoBehaviour
 
     public bool IsInvincible => isInvincible;
 
+    public event Action OnHit;
+
     private void Awake()
     {
         controller = GetComponent<PlayerController>();
@@ -33,6 +36,7 @@ public class PlayerDamage : MonoBehaviour
         Vector3 away = transform.position - sourcePosition;
         away.y = 0f;
         controller.ApplyKnockback(away.normalized * knockbackForce);
+        OnHit?.Invoke();
 
         StartCoroutine(InvincibilityRoutine());
         return true;
