@@ -45,7 +45,7 @@ public class PlayerController : MonoBehaviour
     public event Action OnDashStarted;// NEW
     public bool IsFalling => !controller.isGrounded && verticalVelocity < 0f;
     public float FeetHeight => transform.position.y + controller.center.y - controller.height / 2f;
-
+    public float DashReadiness => dashCooldown <= 0f ? 1f : 1f - Mathf.Clamp01(cooldownTimer / dashCooldown);
     private void Awake()
     {
         controller = GetComponent<CharacterController>();

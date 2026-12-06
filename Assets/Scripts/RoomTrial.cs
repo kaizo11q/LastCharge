@@ -2,15 +2,16 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using System.Collections;
 
 [RequireComponent(typeof(BoxCollider))]
 public class RoomTrial : MonoBehaviour
 {
     public enum TrialType { DestroyDrones, Survive }
-    public enum TrialState { Waiting, Running, Completed }
-
+    public enum TrialState { Waiting, Countdown, Running, Completed }
     [Header("Trial")]
     [SerializeField] private string trialName = "Trial 1";
+    [SerializeField] private int countdownSeconds = 3;  
     [SerializeField] private TrialType type = TrialType.DestroyDrones;
     [SerializeField] private int dronesToDestroy = 5;
     [SerializeField] private float surviveSeconds = 45f;
@@ -19,6 +20,7 @@ public class RoomTrial : MonoBehaviour
     [SerializeField] private DoorLock entryDoor;
     [SerializeField] private DoorLock exitDoor;
     [SerializeField] private float safeDistanceFromDoor = 3f;
+    [SerializeField] private GameObject activateOnComplete;
 
     [Header("Drones")]
     [SerializeField] private Drone[] dronePrefabs;
@@ -31,7 +33,23 @@ public class RoomTrial : MonoBehaviour
     public static event Action<RoomTrial> AnyTrialStarted;
     public static event Action<RoomTrial> AnyTrialProgress;
     public static event Action<RoomTrial> AnyTrialCompleted;
+    public static event Action<RoomTrial> AnyTrialIntro;
+    public static event Action<int> AnyCountdownTick;
+    public string GoalText => type == TrialType.DestroyDrones
+    ? "Destroy " + dronesToDestroy + " drones"
+    : "Survive for " + Mathf.RoundToInt(surviveSeconds) + " seconds";
 
+    public string ProgressText
+    {
+        get
+        {
+            if (type == TrialType.DestroyDrones)
+                return "Drones destroyed: " + Kills + " / " + dronesToDestroy;
+
+            int seconds = Mathf.CeilToInt(Mathf.Max(TimeLeft, 0f));
+            return "Time left: " + (seconds / 60) + ":" + (seconds % 60).ToString("00");
+        }
+    }
     public string TrialName => trialName;
     public TrialType Type => type;
     public TrialState State { get; private set; } = TrialState.Waiting;
@@ -71,12 +89,26 @@ public class RoomTrial : MonoBehaviour
 
     private void StartTrial()
     {
+        State = TrialState.Countdown;
+        if (entryDoor != null) entryDoor.Lock();
+        StartCoroutine(CountdownRoutine());
+    }
+
+    private IEnumerator CountdownRoutine()
+    {
+        AnyTrialIntro?.Invoke(this);
+
+        for (int i = countdownSeconds; i > 0; i--)
+        {
+            AnyCountdownTick?.Invoke(i);
+            yield return new WaitForSeconds(1f);
+        }
+        AnyCountdownTick?.Invoke(0);   // 0 means "GO!"
+
         State = TrialState.Running;
         Kills = 0;
         TimeLeft = surviveSeconds;
         spawnTimer = 0f;
-
-        if (entryDoor != null) entryDoor.Lock();
 
         Debug.Log(trialName + " started!");
         AnyTrialStarted?.Invoke(this);
@@ -157,7 +189,7 @@ public class RoomTrial : MonoBehaviour
         aliveDrones.Clear();
 
         if (exitDoor != null) exitDoor.Unlock();
-
+        if (activateOnComplete != null) activateOnComplete.SetActive(true);
         Debug.Log(trialName + " complete!");
         AnyTrialCompleted?.Invoke(this);
     }

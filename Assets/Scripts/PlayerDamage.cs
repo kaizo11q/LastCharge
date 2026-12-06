@@ -24,20 +24,19 @@ public class PlayerDamage : MonoBehaviour
         renderers = visualRoot.GetComponentsInChildren<Renderer>();
     }
 
-    public void TakeHit(float damage, Vector3 sourcePosition)
+    public bool TakeHit(float damage, Vector3 sourcePosition)
     {
-        if (isInvincible) return;
+        if (isInvincible) return false;
 
         battery.TakeDamage(damage);
 
-        // Push the player away from whatever hit them
         Vector3 away = transform.position - sourcePosition;
         away.y = 0f;
         controller.ApplyKnockback(away.normalized * knockbackForce);
 
         StartCoroutine(InvincibilityRoutine());
+        return true;
     }
-
     private IEnumerator InvincibilityRoutine()
     {
         isInvincible = true;

@@ -23,6 +23,10 @@ public class Drone : MonoBehaviour
     [SerializeField] private Transform body;
     [SerializeField] private float bobHeight = 0.15f;
     [SerializeField] private float bobSpeed = 3f;
+    [Header("Retreat")]
+    [SerializeField] private float retreatTime = 1.2f;
+    [SerializeField] private float retreatDistance = 4f;
+    private float retreatTimer;
 
     public event Action<Drone> Died;
 
@@ -69,10 +73,33 @@ public class Drone : MonoBehaviour
 
         UpdateState();
 
-        if (state == State.Patrol) UpdatePatrol();
-        else UpdateChase();
-
+        if (retreatTimer > 0f)
+        {
+            retreatTimer -= Time.deltaTime;   // backing off: don't chase yet
+        }
+        else if (state == State.Patrol)
+        {
+            UpdatePatrol();
+        }
+        else
+        {
+            UpdateChase();
+        }
         Bob();
+    }
+    protected void StartRetreat()
+    {
+        retreatTimer = retreatTime;
+
+        // Fly to a point away from the player
+        Vector3 away = transform.position - player.position;
+        away.y = 0f;
+        Vector3 target = transform.position + away.normalized * retreatDistance;
+
+        if (NavMesh.SamplePosition(target, out NavMeshHit hit, retreatDistance, NavMesh.AllAreas))
+        {
+            agent.SetDestination(hit.position);
+        }
     }
 
     // ---------- State machine ----------
@@ -163,9 +190,14 @@ public class Drone : MonoBehaviour
             playerController.Bounce();                // Rule 2: stomp from above
             Die();
         }
-        else
+      /*  else if (playerDamage.TakeHit(contactDamage, transform.position))
         {
-            playerDamage.TakeHit(contactDamage, transform.position);   // Rule 3: drone hits player
+            StartRetreat();                           // Rule 3: hit, then back off
+        }*/
+        else if (playerDamage.TakeHit(contactDamage, transform.position))
+        {
+            Debug.Log(name + " hit the player", this);   // NEW: who hit me?
+            StartRetreat();
         }
     }
 
